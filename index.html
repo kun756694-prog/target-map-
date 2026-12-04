@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARGET MAP</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+}
+#map {
+  height: 100dvh;
+  width: 100%;
+}
+.brand {
+  position: absolute;
+  top: 15px;
+  left: 12px;
+  z-index: 1000;
+  background: #101827;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+.search {
+  position: absolute;
+  top: 65px;
+  left: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 15px;
+}
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  background: #1769ff;
+  color: white;
+  font-weight: bold;
+}
+.locate {
+  position: absolute;
+  right: 15px;
+  bottom: 35px;
+  z-index: 1000;
+  font-size: 20px;
+  width: 48px;
+  height: 48px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="brand"> TARGET MAP</div>
+
+<div class="search">
+  <input id="place" placeholder="Search any place in the world...">
+  <button onclick="searchPlace()">Search</button>
+</div>
+
+<div id="map"></div>
+
+<button class="locate" onclick="myLocation()"></button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const map = L.map('map').setView([20, 0], 2);
+
+L.tileLayer(
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+).addTo(map);
+
+let marker;
+
+map.on('click', function(e) {
+  if (marker) map.removeLayer(marker);
+
+  marker = L.marker(e.latlng).addTo(map);
+  marker.bindPopup(
+    'TARGET MAP<br>' +
+    'Latitude: ' + e.latlng.lat.toFixed(5) +
+    '<br>Longitude: ' + e.latlng.lng.toFixed(5)
+  ).openPopup();
+});
+
+async function searchPlace() {
+  const q = document.getElementById('place').value.trim();
+
+  if (!q) return;
+
+  try {
+    const url =
+      'https://nominatim.openstreetmap.org/search?format=jsonv2&q='
+      + encodeURIComponent(q);
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!data.length) {
+      alert('Place not found!');
+      return;
+    }
+
+    const p = data[0];
+
+    map.setView([Number(p.lat), Number(p.lon)], 14);
+
+    if (marker) map.removeLayer(marker);
+
+    marker = L.marker([p.lat, p.lon]).addTo(map);
+    marker.bindPopup(p.display_name).openPopup();
+
+  } catch (error) {
+    alert('Search failed. Please try again.');
+  }
+}
+
+function myLocation() {
+  if (!navigator.geolocation) {
+    alert('Location is not supported.');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      map.setView([lat, lon], 16);
+
+      if (marker) map.removeLayer(marker);
+
+      marker = L.marker([lat, lon]).addTo(map);
+      marker.bindPopup('Your current location').openPopup();
+    },
+    function() {
+      alert('Please allow location permission.');
+    }
+  );
+}
+</script>
+
+</body>
+</html>
