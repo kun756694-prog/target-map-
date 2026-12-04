@@ -2,167 +2,645 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TARGET MAP</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <title>TARGET MAP - Navigation</title>
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101827;
-}
-#map {
-  height: 100dvh;
-  width: 100%;
-}
-.brand {
-  position: absolute;
-  top: 15px;
-  left: 12px;
-  z-index: 1000;
-  background: #101827;
-  color: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: bold;
-}
-.search {
-  position: absolute;
-  top: 65px;
-  left: 12px;
-  right: 12px;
-  z-index: 1000;
-  display: flex;
-  gap: 6px;
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  padding: 13px;
-  border: 0;
-  border-radius: 10px;
-  font-size: 15px;
-}
-button {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  background: #1769ff;
-  color: white;
-  font-weight: bold;
-}
-.locate {
-  position: absolute;
-  right: 15px;
-  bottom: 35px;
-  z-index: 1000;
-  font-size: 20px;
-  width: 48px;
-  height: 48px;
-}
-</style>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101820;
+      color: white;
+      overflow: hidden;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #18232c;
+    }
+
+    .topbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      background: #101820;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      white-space: nowrap;
+      box-shadow: 0 4px 15px #0006;
+    }
+
+    .brand span {
+      color: #35d07f;
+    }
+
+    .searchbox {
+      flex: 1;
+      display: flex;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px #0005;
+    }
+
+    .searchbox input {
+      min-width: 0;
+      flex: 1;
+      padding: 14px 12px;
+      border: 0;
+      outline: none;
+      font-size: 14px;
+      color: #17212b;
+    }
+
+    .searchbox button {
+      border: 0;
+      background: #35d07f;
+      color: #071b12;
+      padding: 0 16px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .results {
+      position: absolute;
+      top: 66px;
+      left: 95px;
+      right: 0;
+      background: #fff;
+      color: #18232c;
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+      max-height: 250px;
+      overflow-y: auto;
+      box-shadow: 0 5px 20px #0005;
+    }
+
+    .result {
+      padding: 13px;
+      border-bottom: 1px solid #ddd;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .result:active {
+      background: #e8f8ef;
+    }
+
+    .sidebuttons {
+      position: absolute;
+      right: 12px;
+      top: 100px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roundbtn {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: #101820;
+      color: white;
+      font-size: 21px;
+      box-shadow: 0 3px 12px #0007;
+      cursor: pointer;
+    }
+
+    .roundbtn:active {
+      background: #35d07f;
+    }
+
+    .bottomcard {
+      position: absolute;
+      z-index: 900;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      background: #101820;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 5px 25px #0008;
+    }
+
+    .cardtop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      color: #35d07f;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .routeinfo {
+      display: flex;
+      gap: 22px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+
+    .number {
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .small {
+      color: #aab6bf;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+    }
+
+    .actionbtn {
+      flex: 1;
+      border: 0;
+      padding: 13px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .green {
+      background: #35d07f;
+      color: #071b12;
+    }
+
+    .dark {
+      background: #26343f;
+      color: white;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+    }
+
+    .leaflet-routing-icon {
+      display: none;
+    }
+
+    @media (max-width: 430px) {
+      .brand {
+        font-size: 14px;
+        padding: 13px 10px;
+      }
+
+      .searchbox input {
+        font-size: 12px;
+      }
+
+      .results {
+        left: 0;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="brand"> TARGET MAP</div>
+  <div id="map"></div>
 
-<div class="search">
-  <input id="place" placeholder="Search any place in the world...">
-  <button onclick="searchPlace()">Search</button>
-</div>
+  <div class="topbar">
+    <div class="brand">🎯 TARGET <span>MAP</span></div>
 
-<div id="map"></div>
+    <div class="searchbox">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Where do you want to go?"
+        autocomplete="off"
+      >
+      <button onclick="searchPlace()">⌕</button>
+    </div>
 
-<button class="locate" onclick="myLocation()"></button>
+    <div class="results" id="results"></div>
+  </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <div class="sidebuttons">
+    <button class="roundbtn" onclick="myLocation()" title="My location">
+      ◎
+    </button>
 
-<script>
-const map = L.map('map').setView([20, 0], 2);
+    <button class="roundbtn" onclick="zoomIn()" title="Zoom in">
+      +
+    </button>
 
-L.tileLayer(
-  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
-  }
-).addTo(map);
+    <button class="roundbtn" onclick="zoomOut()" title="Zoom out">
+      −
+    </button>
 
-let marker;
+    <button class="roundbtn" onclick="fullScreen()" title="Fullscreen">
+      ⛶
+    </button>
+  </div>
 
-map.on('click', function(e) {
-  if (marker) map.removeLayer(marker);
+  <div class="bottomcard">
+    <div class="cardtop">
+      <div>
+        <div style="font-size:16px;font-weight:bold">
+          🚘 Navigation
+        </div>
+        <div class="small" id="destinationText">
+          Search for a destination
+        </div>
+      </div>
 
-  marker = L.marker(e.latlng).addTo(map);
-  marker.bindPopup(
-    'TARGET MAP<br>' +
-    'Latitude: ' + e.latlng.lat.toFixed(5) +
-    '<br>Longitude: ' + e.latlng.lng.toFixed(5)
-  ).openPopup();
-});
+      <div class="status" id="status">
+        READY
+      </div>
+    </div>
 
-async function searchPlace() {
-  const q = document.getElementById('place').value.trim();
+    <div class="routeinfo">
+      <div>
+        <div class="number" id="distance">--</div>
+        <div class="small">DISTANCE</div>
+      </div>
 
-  if (!q) return;
+      <div>
+        <div class="number" id="duration">--</div>
+        <div class="small">EST. TIME</div>
+      </div>
+    </div>
 
-  try {
-    const url =
-      'https://nominatim.openstreetmap.org/search?format=jsonv2&q='
-      + encodeURIComponent(q);
+    <div class="actions">
+      <button class="actionbtn green" onclick="startNavigation()">
+        🚗 FIND ROUTE
+      </button>
 
-    const response = await fetch(url);
-    const data = await response.json();
+      <button class="actionbtn dark" onclick="clearRoute()">
+        ✕ CLEAR
+      </button>
+    </div>
+  </div>
 
-    if (!data.length) {
-      alert('Place not found!');
-      return;
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Create world map
+    const map = L.map('map').setView([20, 0], 2);
+
+    // Dark map style
+    L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      {
+        attribution:
+          '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 20
+      }
+    ).addTo(map);
+
+    let currentPosition = null;
+    let destination = null;
+    let currentMarker = null;
+    let destinationMarker = null;
+    let routeLine = null;
+
+    const statusBox = document.getElementById('status');
+
+    function setStatus(message) {
+      statusBox.textContent = message;
     }
 
-    const p = data[0];
+    // Search places
+    async function searchPlace() {
+      const query =
+        document.getElementById('searchInput').value.trim();
 
-    map.setView([Number(p.lat), Number(p.lon)], 14);
+      if (!query) {
+        setStatus('ENTER A PLACE');
+        return;
+      }
 
-    if (marker) map.removeLayer(marker);
+      setStatus('SEARCHING...');
 
-    marker = L.marker([p.lat, p.lon]).addTo(map);
-    marker.bindPopup(p.display_name).openPopup();
+      const resultsBox = document.getElementById('results');
+      resultsBox.style.display = 'block';
+      resultsBox.innerHTML =
+        '<div class="result">Searching locations...</div>';
 
-  } catch (error) {
-    alert('Search failed. Please try again.');
-  }
-}
+      try {
+        const url =
+          'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=' +
+          encodeURIComponent(query);
 
-function myLocation() {
-  if (!navigator.geolocation) {
-    alert('Location is not supported.');
-    return;
-  }
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Search failed');
 
-  navigator.geolocation.getCurrentPosition(
-    function(position) {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
+        const data = await response.json();
 
-      map.setView([lat, lon], 16);
+        resultsBox.innerHTML = '';
 
-      if (marker) map.removeLayer(marker);
+        if (data.length === 0) {
+          resultsBox.innerHTML =
+            '<div class="result">No places found.</div>';
+          setStatus('NOT FOUND');
+          return;
+        }
 
-      marker = L.marker([lat, lon]).addTo(map);
-      marker.bindPopup('Your current location').openPopup();
-    },
-    function() {
-      alert('Please allow location permission.');
+        data.forEach(place => {
+          const item = document.createElement('div');
+          item.className = 'result';
+          item.textContent = place.display_name;
+
+          item.onclick = () => {
+            selectDestination(place);
+          };
+
+          resultsBox.appendChild(item);
+        });
+
+        setStatus('SELECT A PLACE');
+
+      } catch (error) {
+        resultsBox.innerHTML =
+          '<div class="result">Search error. Try again.</div>';
+        setStatus('SEARCH ERROR');
+      }
     }
-  );
-}
-</script>
+
+    // Select destination
+    function selectDestination(place) {
+      destination = {
+        lat: Number(place.lat),
+        lon: Number(place.lon),
+        name: place.display_name
+      };
+
+      document.getElementById('searchInput').value =
+        place.display_name.split(',')[0];
+
+      document.getElementById('destinationText').textContent =
+        place.display_name;
+
+      document.getElementById('results').style.display = 'none';
+
+      if (destinationMarker) {
+        map.removeLayer(destinationMarker);
+      }
+
+      destinationMarker = L.marker([
+        destination.lat,
+        destination.lon
+      ]).addTo(map).bindPopup('🎯 ' + destination.name);
+
+      map.setView([
+        destination.lat,
+        destination.lon
+      ], 14);
+
+      setStatus('DESTINATION SET');
+    }
+
+    // Get current location
+    function myLocation() {
+      if (!navigator.geolocation) {
+        setStatus('LOCATION NOT SUPPORTED');
+        return;
+      }
+
+      setStatus('GETTING LOCATION...');
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          currentPosition = {
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          };
+
+          if (currentMarker) {
+            map.removeLayer(currentMarker);
+          }
+
+          currentMarker = L.circleMarker([
+            currentPosition.lat,
+            currentPosition.lon
+          ], {
+            radius: 9,
+            color: '#ffffff',
+            weight: 3,
+            fillColor: '#35d07f',
+            fillOpacity: 1
+          }).addTo(map).bindPopup('📍 You are here');
+
+          map.setView([
+            currentPosition.lat,
+            currentPosition.lon
+          ], 16);
+
+          setStatus('LOCATION FOUND');
+        },
+
+        error => {
+          setStatus('LOCATION DENIED');
+        },
+
+        {
+          enableHighAccuracy: true,
+          timeout: 15000
+        }
+      );
+    }
+
+    // Find driving route using OSRM
+    async function startNavigation() {
+      if (!destination) {
+        setStatus('SELECT DESTINATION');
+        return;
+      }
+
+      if (!currentPosition) {
+        setStatus('GETTING LOCATION...');
+
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            currentPosition = {
+              lat: position.coords.latitude,
+              lon: position.coords.longitude
+            };
+
+            showCurrentMarker();
+            getRoute();
+          },
+          () => {
+            setStatus('ALLOW LOCATION ACCESS');
+          },
+          { enableHighAccuracy: true, timeout: 15000 }
+        );
+
+        return;
+      }
+
+      getRoute();
+    }
+
+    function showCurrentMarker() {
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+      }
+
+      currentMarker = L.circleMarker([
+        currentPosition.lat,
+        currentPosition.lon
+      ], {
+        radius: 9,
+        color: '#fff',
+        weight: 3,
+        fillColor: '#35d07f',
+        fillOpacity: 1
+      }).addTo(map).bindPopup('📍 You are here');
+    }
+
+    async function getRoute() {
+      setStatus('FINDING ROUTE...');
+
+      const url =
+        'https://router.project-osrm.org/route/v1/driving/' +
+        currentPosition.lon + ',' + currentPosition.lat + ';' +
+        destination.lon + ',' + destination.lat +
+        '?overview=full&geometries=geojson';
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Route unavailable');
+
+        const data = await response.json();
+
+        if (data.code !== 'Ok' || !data.routes.length) {
+          throw new Error('No route');
+        }
+
+        const route = data.routes[0];
+
+        if (routeLine) {
+          map.removeLayer(routeLine);
+        }
+
+        routeLine = L.geoJSON(route.geometry, {
+          style: {
+            color: '#35d07f',
+            weight: 7,
+            opacity: 0.9
+          }
+        }).addTo(map);
+
+        const distanceKm = route.distance / 1000;
+        const minutes = Math.round(route.duration / 60);
+
+        document.getElementById('distance').textContent =
+          distanceKm.toFixed(1) + ' km';
+
+        document.getElementById('duration').textContent =
+          minutes + ' min';
+
+        map.fitBounds(routeLine.getBounds(), {
+          padding: [45, 45]
+        });
+
+        setStatus('ROUTE READY');
+
+      } catch (error) {
+        setStatus('ROUTE NOT AVAILABLE');
+      }
+    }
+
+    // Clear route and destination
+    function clearRoute() {
+      if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+      }
+
+      if (destinationMarker) {
+        map.removeLayer(destinationMarker);
+        destinationMarker = null;
+      }
+
+      destination = null;
+
+      document.getElementById('distance').textContent = '--';
+      document.getElementById('duration').textContent = '--';
+      document.getElementById('destinationText').textContent =
+        'Search for a destination';
+
+      document.getElementById('searchInput').value = '';
+      document.getElementById('results').style.display = 'none';
+
+      setStatus('READY');
+    }
+
+    function zoomIn() {
+      map.zoomIn();
+    }
+
+    function zoomOut() {
+      map.zoomOut();
+    }
+
+    // Fullscreen the whole application
+    async function fullScreen() {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        setStatus('FULLSCREEN NOT SUPPORTED');
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      setTimeout(() => map.invalidateSize(), 200);
+    });
+
+    // Enter key searches
+    document.getElementById('searchInput')
+      .addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          searchPlace();
+        }
+      });
+
+    // Hide search results when map is clicked
+    map.on('click', () => {
+      document.getElementById('results').style.display = 'none';
+    });
+
+    setStatus('READY');
+  </script>
 
 </body>
 </html>
